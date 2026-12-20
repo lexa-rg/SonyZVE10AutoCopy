@@ -1,0 +1,29 @@
+﻿========================================================================
+  Sony ZV-E10 AutoCopy — Compatible Sony Cameras
+========================================================================
+
+This application automatically detects Sony SD memory cards (via an SD
+card reader) as well as cameras connected directly over USB in Mass
+Storage mode.
+
+Supported Sony camera models:
+
+  • ZV Series:
+    ZV-E10, ZV-E10 II, ZV-1, ZV-1 II, ZV-1F, ZV-E1
+
+  • Alpha APS-C:
+    a6100, a6400, a6500, a6600, a6700
+
+  • Alpha Full-Frame:
+    a7 III, a7 IV, a7C, a7C II, a7CR, a7S III, a7R IV, a7R V,
+    a9 II, a9 III, a1
+
+  • Cinema Line:
+    FX30, FX3
+
+Notes:
+  - Direct USB cable connection requires "USB Connection: Mass Storage"
+    to be enabled on the camera.
+  - SD card readers work automatically with no extra configuration.
+  - Installation does not require administrator privileges and stores
+    settings in your user profile (%APPDATA%\SonyZVE10AutoCopy).

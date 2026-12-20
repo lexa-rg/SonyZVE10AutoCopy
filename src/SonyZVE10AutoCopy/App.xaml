@@ -1,0 +1,63 @@
+<Application x:Class="SonyZVE10AutoCopy.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Dynamic theme-aware palette updated automatically on Light/Dark switches -->
+            <SolidColorBrush x:Key="AppWindowBackgroundBrush" Color="#181B20" />
+            <SolidColorBrush x:Key="AppCardBackgroundBrush" Color="#20242B" />
+            <SolidColorBrush x:Key="AppCardBorderBrush" Color="#323842" />
+            <SolidColorBrush x:Key="AppReportBackgroundBrush" Color="#1D2026" />
+            <SolidColorBrush x:Key="AppMutedTextBrush" Color="#9BA3B0" />
+            <SolidColorBrush x:Key="AppTagBackgroundBrush" Color="#2A303B" />
+            <SolidColorBrush x:Key="AppTagBorderBrush" Color="#3B4352" />
+            <SolidColorBrush x:Key="AppTagForegroundBrush" Color="#C2CAD6" />
+
+            <LinearGradientBrush x:Key="PhotoHeaderBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#1F3246" Offset="0" />
+                <GradientStop Color="#202733" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="PhotoIconBgBrush" Color="#244B73" />
+            <SolidColorBrush x:Key="PhotoIconFgBrush" Color="#5BB2FF" />
+
+            <LinearGradientBrush x:Key="VideoHeaderBrush" StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#282B4A" Offset="0" />
+                <GradientStop Color="#212434" Offset="1" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="VideoIconBgBrush" Color="#353B73" />
+            <SolidColorBrush x:Key="VideoIconFgBrush" Color="#8F9BFF" />
+
+            <SolidColorBrush x:Key="BadgeDetectedBgBrush" Color="#153324" />
+            <SolidColorBrush x:Key="BadgeDetectedBorderBrush" Color="#22593C" />
+            <SolidColorBrush x:Key="BadgeDetectedFgBrush" Color="#4CE08A" />
+
+            <SolidColorBrush x:Key="BadgeIdleBgBrush" Color="#252932" />
+            <SolidColorBrush x:Key="BadgeIdleBorderBrush" Color="#393F4C" />
+            <SolidColorBrush x:Key="BadgeIdleFgBrush" Color="#9BA3B0" />
+
+            <SolidColorBrush x:Key="SegmentTrackBgBrush" Color="#22262E" />
+            <SolidColorBrush x:Key="SegmentTrackBorderBrush" Color="#363C47" />
+            <SolidColorBrush x:Key="SegmentActiveBgBrush" Color="#1F4A78" />
+            <SolidColorBrush x:Key="SegmentActiveBorderBrush" Color="#2E6EB3" />
+            <SolidColorBrush x:Key="SegmentActiveFgBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SegmentInactiveFgBrush" Color="#9BA3B0" />
+
+            <SolidColorBrush x:Key="ProgressTrackBrush" Color="#2A2F38" />
+            <SolidColorBrush x:Key="AccentBlueBrush" Color="#1D8AF5" />
+            <SolidColorBrush x:Key="StatusSuccessBrush" Color="#34D077" />
+            <SolidColorBrush x:Key="StatusWarningBrush" Color="#F0B429" />
+            <SolidColorBrush x:Key="StatusErrorBrush" Color="#F25C5C" />
+            <SolidColorBrush x:Key="NoteBackgroundBrush" Color="#1C2938" />
+            <SolidColorBrush x:Key="NoteBorderBrush" Color="#2A4463" />
+            <SolidColorBrush x:Key="ChipBackgroundBrush" Color="#262B34" />
+            <SolidColorBrush x:Key="ChipBorderBrush" Color="#383F4D" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

@@ -1,0 +1,28 @@
+﻿========================================================================
+  Sony ZV-E10 AutoCopy — Kompatibilne Sony kamere
+========================================================================
+
+Aplikacija automatski prepoznaje Sony SD memorijske kartice (preko SD
+čitača) kao i kamere povezane direktno USB kablom u Mass Storage režimu.
+
+Podržani modeli Sony kamera:
+
+  • ZV serija:
+    ZV-E10, ZV-E10 II, ZV-1, ZV-1 II, ZV-1F, ZV-E1
+
+  • Alpha APS-C:
+    a6100, a6400, a6500, a6600, a6700
+
+  • Alpha Full-Frame:
+    a7 III, a7 IV, a7C, a7C II, a7CR, a7S III, a7R IV, a7R V,
+    a9 II, a9 III, a1
+
+  • Cinema Line:
+    FX30, FX3
+
+Napomena:
+  - Direktno povezivanje USB kablom zahteva podešavanje
+    "USB Connection: Mass Storage" na kameri.
+  - Čitač SD kartica radi automatski bez dodatnih podešavanja.
+  - Instalacija ne zahteva administratorska prava i čuva podešavanja
+    u vašem korisničkom profilu (%APPDATA%\SonyZVE10AutoCopy).
