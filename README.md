@@ -6,6 +6,13 @@ Modern, lightweight, open-source Windows 10/11 desktop utility for automatically
 
 ![Sony ZV-E10 AutoCopy UI](docs/ui-mockup.jpg)
 
+> [!NOTE]
+> **Windows SmartScreen Notice / Napomena za Windows SmartScreen**
+>
+> **EN:** Because this is a free, open-source project without a commercial code-signing certificate, Windows SmartScreen may show *"Windows protected your PC"* when running `SonyZVE10AutoCopy_Setup.exe`. Click **More info → Run anyway** to proceed. Every official release installer and `SHA256SUMS.txt` is built automatically and transparently from this public source code via [GitHub Actions](.github/workflows/release.yml).
+>
+> **SR:** Pošto je ovo besplatan open-source projekat bez komercijalnog sertifikata za potpisivanje koda, Windows SmartScreen može prikazati upozorenje *"Windows protected your PC"* pri pokretanju `SonyZVE10AutoCopy_Setup.exe`. Klikni **More info → Run anyway** (Više informacija → Ipak pokreni). Svaki zvanični instaler i `SHA256SUMS.txt` prave se automatski i transparentno iz ovog javnog koda putem [GitHub Actions](.github/workflows/release.yml) procesa.
+
 ---
 
 ## English
