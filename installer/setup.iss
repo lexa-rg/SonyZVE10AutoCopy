@@ -1,8 +1,8 @@
-﻿; Sony ZV-E10 AutoCopy — Inno Setup 6 Script
+; Sony ZV-E10 AutoCopy — Inno Setup 6 Script
 ; Non-admin per-user installer with SR (Latin) / EN language support
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.0"
+  #define MyAppVersion "1.1.1"
 #endif
 
 #ifndef PublishDir

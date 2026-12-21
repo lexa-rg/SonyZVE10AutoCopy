@@ -57,11 +57,21 @@ public sealed class WpfUiSmokeTests
                 var m1m4Window = new SettingsBackupWindow(m1m4Vm);
                 m1m4Window.Measure(new System.Windows.Size(780, 680));
 
-                // Also switch language to EN to verify live binding updates
+                // Verify SizeToContent=Height and DeleteOptionsPanel layout regression guards
                 loc.SetLanguage("en");
-                mainVm.IsDeleteOptionsExpanded = true;
+                Assert.Equal(SizeToContent.Height, mainWindow.SizeToContent);
+
+                var rollDown = mainWindow.FindName("DeleteOptionsPanel") as System.Windows.Controls.Border;
+                Assert.NotNull(rollDown);
+                var visBinding = System.Windows.Data.BindingOperations.GetBinding(rollDown!, UIElement.VisibilityProperty);
+                Assert.NotNull(visBinding);
+                Assert.Equal("IsDeleteOptionsExpanded", visBinding!.Path.Path);
+
                 mainVm.DeleteAfterCopy = true;
-                mainWindow.Measure(new System.Windows.Size(840, 820));
+                mainVm.IsDeleteOptionsExpanded = true;
+                rollDown!.Visibility = Visibility.Visible;
+                rollDown.Measure(new System.Windows.Size(800, 400));
+                Assert.True(rollDown.DesiredSize.Height > 80, $"Expected DeleteOptionsPanel height > 80, got {rollDown.DesiredSize.Height}");
             }
             catch (Exception ex)
             {

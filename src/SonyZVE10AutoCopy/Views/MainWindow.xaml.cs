@@ -8,8 +8,6 @@ namespace SonyZVE10AutoCopy.Views;
 
 public partial class MainWindow : FluentWindow
 {
-    private const double DeleteRollDownHeightDelta = 152.0;
-
     private readonly MainViewModel _viewModel;
     private readonly Action _openCamerasModal;
     private readonly Action _openAboutDeleteModal;
@@ -30,7 +28,11 @@ public partial class MainWindow : FluentWindow
         InitializeComponent();
         DataContext = _viewModel;
 
-        Loaded += (_, _) => SystemThemeWatcher.Watch(this);
+        Loaded += (_, _) =>
+        {
+            SystemThemeWatcher.Watch(this);
+            MaxHeight = Math.Max(600, SystemParameters.WorkArea.Height - 24);
+        };
     }
 
     public void AllowRealClose()
@@ -68,22 +70,14 @@ public partial class MainWindow : FluentWindow
 
     private void ToggleDeleteOptionsButton_Click(object sender, RoutedEventArgs e)
     {
-        bool expand = !_viewModel.IsDeleteOptionsExpanded;
-        _viewModel.IsDeleteOptionsExpanded = expand;
+        _viewModel.IsDeleteOptionsExpanded = !_viewModel.IsDeleteOptionsExpanded;
 
-        if (WindowState == WindowState.Normal)
+        // If the user previously resized the window manually (disabling SizeToContent),
+        // re-enable height auto-fit on Normal state so the roll-down expands/collapses cleanly
+        // without ever stretching the Photo/Video cards.
+        if (WindowState == WindowState.Normal && SizeToContent != SizeToContent.Height)
         {
-            double maxHeight = SystemParameters.WorkArea.Height - 40;
-            if (expand)
-            {
-                MinHeight = 775;
-                Height = Math.Min(maxHeight, Height + DeleteRollDownHeightDelta);
-            }
-            else
-            {
-                MinHeight = 630;
-                Height = Math.Max(MinHeight, Height - DeleteRollDownHeightDelta);
-            }
+            SizeToContent = SizeToContent.Height;
         }
     }
 

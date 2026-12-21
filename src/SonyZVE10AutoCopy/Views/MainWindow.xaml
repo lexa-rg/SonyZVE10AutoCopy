@@ -5,9 +5,8 @@
                  xmlns:vm="clr-namespace:SonyZVE10AutoCopy.ViewModels"
                  Title="{Binding Loc[AppTitle]}"
                  Width="840"
-                 Height="670"
                  MinWidth="760"
-                 MinHeight="630"
+                 SizeToContent="Height"
                  WindowStartupLocation="CenterScreen"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
@@ -90,10 +89,11 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
@@ -346,7 +346,7 @@
 
                         <!-- Foto Card Sub-Options -->
                         <StackPanel Grid.Row="1"
-                                    Margin="16,10,14,10"
+                                    Margin="16,12,14,12"
                                     VerticalAlignment="Center"
                                     IsEnabled="{Binding PhotoSubOptionsEnabled}">
                             <StackPanel.Style>
@@ -454,7 +454,7 @@
 
                         <!-- Video Card Sub-Options -->
                         <StackPanel Grid.Row="1"
-                                    Margin="16,10,14,10"
+                                    Margin="16,12,14,12"
                                     VerticalAlignment="Center"
                                     IsEnabled="{Binding VideoSubOptionsEnabled}">
                             <StackPanel.Style>
@@ -591,11 +591,12 @@
                     </Grid>
 
                     <!-- Collapsible Roll-Down Extra Delete Settings -->
-                    <Border BorderBrush="{DynamicResource AppCardBorderBrush}"
+                    <Border x:Name="DeleteOptionsPanel"
+                            BorderBrush="{DynamicResource AppCardBorderBrush}"
                             BorderThickness="0,1,0,0"
                             Background="{DynamicResource PanelSubtleBgBrush}"
                             CornerRadius="0,0,9,9"
-                            Padding="16,9,14,9"
+                            Padding="16,10,14,10"
                             Visibility="{Binding IsDeleteOptionsExpanded, Converter={StaticResource BoolToVis}}">
                         <StackPanel IsEnabled="{Binding DeleteSubOptionsEnabled}">
                             <StackPanel.Style>
@@ -726,7 +727,7 @@
             </Border>
 
             <!-- 7. Bottom Action Bar -->
-            <Grid Grid.Row="6">
+            <Grid Grid.Row="7">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
