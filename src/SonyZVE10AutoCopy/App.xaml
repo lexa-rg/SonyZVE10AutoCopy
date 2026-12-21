@@ -58,6 +58,13 @@
             <SolidColorBrush x:Key="NoteBorderBrush" Color="#2A4463" />
             <SolidColorBrush x:Key="ChipBackgroundBrush" Color="#262B34" />
             <SolidColorBrush x:Key="ChipBorderBrush" Color="#383F4D" />
+            <SolidColorBrush x:Key="PanelSubtleBgBrush" Color="#1A1E24" />
+            <SolidColorBrush x:Key="DeleteArmedBgBrush" Color="#2E1E20" />
+            <SolidColorBrush x:Key="DeleteArmedBorderBrush" Color="#6E353B" />
+            <SolidColorBrush x:Key="DeleteAccentBrush" Color="#F26B6B" />
+            <SolidColorBrush x:Key="M1M4BadgeBgBrush" Color="#2F2617" />
+            <SolidColorBrush x:Key="M1M4BadgeBorderBrush" Color="#6B5224" />
+            <SolidColorBrush x:Key="M1M4BadgeFgBrush" Color="#F5C04F" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.CompilerServices;
-using System.Windows;
 using Microsoft.Win32;
 using SonyZVE10AutoCopy.Localization;
 using SonyZVE10AutoCopy.Models;
@@ -23,14 +22,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly SettingsService _settingsService;
     private readonly FileCopyService _copyService;
     private readonly DriveEjectService _ejectService;
+    private readonly CameraSettingsBackupService _settingsBackupService;
     private readonly AppSettings _settings;
 
     private CancellationTokenSource? _copyCts;
     private string? _detectedDriveRoot;
     private bool _isCopying;
     private bool _isEjecting;
+    private bool _isDeleteOptionsExpanded;
     private double _progressValue;
     private string _currentFileName = string.Empty;
+    private CopyPhase _currentPhase = CopyPhase.Copying;
     private CopyReport _lastReport = new();
     private string? _ejectStatusKey;
     private string? _ejectStatusDrive;
@@ -44,12 +46,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
         LocalizationService localizationService,
         FileCopyService copyService,
         DriveEjectService ejectService,
+        CameraSettingsBackupService settingsBackupService,
         AppSettings initialSettings)
     {
         _settingsService = settingsService;
         Loc = localizationService;
         _copyService = copyService;
         _ejectService = ejectService;
+        _settingsBackupService = settingsBackupService;
         _settings = initialSettings;
 
         Loc.LanguageChanged += (_, _) => RaiseDynamicProperties();
@@ -252,6 +256,82 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    // Safe Delete from SD options
+    public bool DeleteAfterCopy
+    {
+        get => _settings.DeleteAfterCopy;
+        set
+        {
+            if (_settings.DeleteAfterCopy == value) return;
+            _settings.DeleteAfterCopy = value;
+            SaveSettings();
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(DeleteSubOptionsEnabled));
+            OnPropertyChanged(nameof(CopyButtonText));
+        }
+    }
+
+    public bool IsDeleteOptionsExpanded
+    {
+        get => _isDeleteOptionsExpanded;
+        set
+        {
+            if (_isDeleteOptionsExpanded == value) return;
+            _isDeleteOptionsExpanded = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public bool DeleteSubOptionsEnabled => DeleteAfterCopy && !IsCopying;
+
+    public bool DeleteAlreadyOnTarget
+    {
+        get => _settings.DeleteAlreadyOnTarget;
+        set
+        {
+            if (_settings.DeleteAlreadyOnTarget == value) return;
+            _settings.DeleteAlreadyOnTarget = value;
+            SaveSettings();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool DeleteOrphanXmlAndSidecars
+    {
+        get => _settings.DeleteOrphanXmlAndSidecars;
+        set
+        {
+            if (_settings.DeleteOrphanXmlAndSidecars == value) return;
+            _settings.DeleteOrphanXmlAndSidecars = value;
+            SaveSettings();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool SkipProtectedFiles
+    {
+        get => _settings.SkipProtectedFiles;
+        set
+        {
+            if (_settings.SkipProtectedFiles == value) return;
+            _settings.SkipProtectedFiles = value;
+            SaveSettings();
+            OnPropertyChanged();
+        }
+    }
+
+    public bool AutoBackupSettingsBeforeDelete
+    {
+        get => _settings.AutoBackupSettingsBeforeDelete;
+        set
+        {
+            if (_settings.AutoBackupSettingsBeforeDelete == value) return;
+            _settings.AutoBackupSettingsBeforeDelete = value;
+            SaveSettings();
+            OnPropertyChanged();
+        }
+    }
+
     // Execution state
     public bool IsCopying
     {
@@ -264,6 +344,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
             OnPropertyChanged(nameof(IsNotCopying));
             OnPropertyChanged(nameof(PhotoSubOptionsEnabled));
             OnPropertyChanged(nameof(VideoSubOptionsEnabled));
+            OnPropertyChanged(nameof(DeleteSubOptionsEnabled));
             OnPropertyChanged(nameof(CopyButtonText));
             OnPropertyChanged(nameof(CanStartCopy));
             OnPropertyChanged(nameof(CanEject));
@@ -301,7 +382,10 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public bool CanEject => HasDetectedCard && !IsCopying && !IsEjecting;
 
-    public string CopyButtonText => IsCopying ? Loc["BtnCancel"] : Loc["BtnCopy"];
+    public string CopyButtonText =>
+        IsCopying
+            ? Loc["BtnCancel"]
+            : (DeleteAfterCopy ? Loc["BtnCopyAndDelete"] : Loc["BtnCopy"]);
 
     public double ProgressValue
     {
@@ -321,9 +405,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
         {
             if (IsCopying)
             {
-                return string.IsNullOrEmpty(_currentFileName)
-                    ? Loc["ReportStatusRunning"]
-                    : Loc.Format("ProgressCopyingFormat", _currentFileName, ProgressValue);
+                return _currentPhase switch
+                {
+                    CopyPhase.BackingUpSettings => Loc["ProgressBackingUpM1M4"],
+                    CopyPhase.Verifying when !string.IsNullOrEmpty(_currentFileName) =>
+                        Loc.Format("ProgressVerifyingFormat", _currentFileName, ProgressValue),
+                    CopyPhase.Deleting when !string.IsNullOrEmpty(_currentFileName) =>
+                        Loc.Format("ProgressDeletingFormat", _currentFileName),
+                    _ => string.IsNullOrEmpty(_currentFileName)
+                        ? Loc["ReportStatusRunning"]
+                        : Loc.Format("ProgressCopyingFormat", _currentFileName, ProgressValue)
+                };
             }
 
             return _lastReport.Status switch
@@ -361,12 +453,24 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 _ => Loc["ReportStatusReady"]
             };
 
+            int totalErrors = _lastReport.Errors + _lastReport.DeleteErrors;
+            if (_lastReport.DeleteWasEnabled || _lastReport.TotalDeleted > 0)
+            {
+                return Loc.Format(
+                    "ReportLine1WithDeleteFormat",
+                    statusLabel,
+                    _lastReport.TotalCopied,
+                    _lastReport.Skipped,
+                    _lastReport.TotalDeleted,
+                    totalErrors);
+            }
+
             return Loc.Format(
                 "ReportLine1Format",
                 statusLabel,
                 _lastReport.TotalCopied,
                 _lastReport.Skipped,
-                _lastReport.Errors);
+                totalErrors);
         }
     }
 
@@ -379,20 +483,61 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 return Loc["ReportIdleHint"];
             }
 
-            return Loc.Format(
+            var line = Loc.Format(
                 "ReportLine2Format",
                 _lastReport.PhotoTotal,
                 _lastReport.PhotoRaw,
                 _lastReport.PhotoJpgHeif,
                 _lastReport.VideoCount,
                 _lastReport.XmlCount);
+
+            if (_lastReport.ProtectedSkippedDeleteCount > 0)
+            {
+                line += Loc.Format("ReportProtectedSuffixFormat", _lastReport.ProtectedSkippedDeleteCount);
+            }
+
+            if (_lastReport.HashMismatchSkippedDeleteCount > 0)
+            {
+                line += Loc.Format("ReportMismatchSuffixFormat", _lastReport.HashMismatchSkippedDeleteCount);
+            }
+
+            return line;
         }
     }
 
-    public string ReportLine3 =>
-        string.IsNullOrEmpty(_ejectStatusKey) || string.IsNullOrEmpty(_ejectStatusDrive)
-            ? string.Empty
-            : Loc.Format(_ejectStatusKey, _ejectStatusDrive);
+    public string ReportLine3
+    {
+        get
+        {
+            if (!string.IsNullOrEmpty(_ejectStatusKey) && !string.IsNullOrEmpty(_ejectStatusDrive))
+            {
+                return Loc.Format(_ejectStatusKey, _ejectStatusDrive);
+            }
+
+            if (_lastReport.WriteProtectedCardError)
+            {
+                return Loc["ReportWriteProtectedHint"];
+            }
+
+            if (_lastReport.TotalDeleted > 0)
+            {
+                var hint = Loc["ReportDeleteRecoverHint"];
+                if (_lastReport.MediaProUpdated)
+                {
+                    hint += Loc["ReportDeleteMediaProSuffix"];
+                }
+
+                if (_lastReport.AutoBackupCreated)
+                {
+                    hint += Loc["ReportDeleteAutoBackupSuffix"];
+                }
+
+                return hint;
+            }
+
+            return string.Empty;
+        }
+    }
 
     public bool HasReportLine3 => !string.IsNullOrEmpty(ReportLine3);
 
@@ -489,13 +634,19 @@ public sealed class MainViewModel : INotifyPropertyChanged
         IsCopying = true;
         ProgressValue = 0;
         _currentFileName = string.Empty;
-        _lastReport = new CopyReport { Status = CopyRunStatus.Running };
+        _currentPhase = CopyPhase.Copying;
+        _lastReport = new CopyReport
+        {
+            Status = CopyRunStatus.Running,
+            DeleteWasEnabled = DeleteAfterCopy
+        };
         RaiseReportProperties();
 
         _copyCts = new CancellationTokenSource();
         var progress = new Progress<CopyProgressInfo>(info =>
         {
             _currentFileName = info.CurrentFileName;
+            _currentPhase = info.Phase;
             ProgressValue = info.Percentage;
             OnPropertyChanged(nameof(ProgressStatusText));
         });
@@ -507,7 +658,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
                 DetectedDriveRoot,
                 snapshotSettings,
                 progress,
-                _copyCts.Token);
+                _copyCts.Token,
+                preDeleteBackupAction: async (drive, ct) =>
+                {
+                    var backupResult = await _settingsBackupService.BackupFromCardAsync(
+                        drive,
+                        comment: null,
+                        isAutoBackup: true,
+                        forceEvenIfIdentical: false,
+                        cancellationToken: ct).ConfigureAwait(false);
+                    return backupResult.Status == BackupOperationStatus.Created;
+                });
 
             _lastReport = result;
             ProgressValue = result.Status is CopyRunStatus.Completed or CopyRunStatus.CompletedWithErrors or CopyRunStatus.NothingToCopy
@@ -596,7 +757,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
         VideoCopyMp4 = _settings.VideoCopyMp4,
         VideoCopyXml = _settings.VideoCopyXml,
         VideoOrganizeByDate = _settings.VideoOrganizeByDate,
-        VideoOverwrite = _settings.VideoOverwrite
+        VideoOverwrite = _settings.VideoOverwrite,
+        DeleteAfterCopy = _settings.DeleteAfterCopy,
+        DeleteAlreadyOnTarget = _settings.DeleteAlreadyOnTarget,
+        DeleteOrphanXmlAndSidecars = _settings.DeleteOrphanXmlAndSidecars,
+        SkipProtectedFiles = _settings.SkipProtectedFiles,
+        AutoBackupSettingsBeforeDelete = _settings.AutoBackupSettingsBeforeDelete
     };
 
     private void SaveSettings() => _settingsService.Save(_settings);

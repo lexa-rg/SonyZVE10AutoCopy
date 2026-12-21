@@ -13,6 +13,7 @@ public sealed class TrayService : IDisposable
     private readonly ToolStripMenuItem _openItem;
     private readonly ToolStripMenuItem _pauseItem;
     private readonly ToolStripMenuItem _camerasItem;
+    private readonly ToolStripMenuItem _m1m4Item;
     private readonly ToolStripMenuItem _languageItem;
     private readonly ToolStripMenuItem _langSrItem;
     private readonly ToolStripMenuItem _langEnItem;
@@ -22,6 +23,7 @@ public sealed class TrayService : IDisposable
     public event EventHandler? OpenRequested;
     public event EventHandler<bool>? PauseToggled;
     public event EventHandler? CamerasRequested;
+    public event EventHandler? M1M4Requested;
     public event EventHandler<string>? LanguageSelected;
     public event EventHandler? ExitRequested;
 
@@ -44,6 +46,9 @@ public sealed class TrayService : IDisposable
         _camerasItem = new ToolStripMenuItem();
         _camerasItem.Click += (_, _) => CamerasRequested?.Invoke(this, EventArgs.Empty);
 
+        _m1m4Item = new ToolStripMenuItem();
+        _m1m4Item.Click += (_, _) => M1M4Requested?.Invoke(this, EventArgs.Empty);
+
         _languageItem = new ToolStripMenuItem();
         _langSrItem = new ToolStripMenuItem("Srpski (SR)");
         _langSrItem.Click += (_, _) => LanguageSelected?.Invoke(this, "sr");
@@ -57,6 +62,7 @@ public sealed class TrayService : IDisposable
 
         _menu.Items.Add(_openItem);
         _menu.Items.Add(_pauseItem);
+        _menu.Items.Add(_m1m4Item);
         _menu.Items.Add(_camerasItem);
         _menu.Items.Add(_languageItem);
         _menu.Items.Add(new ToolStripSeparator());
@@ -100,6 +106,7 @@ public sealed class TrayService : IDisposable
     {
         _openItem.Text = _loc["TrayOpenWindow"];
         _pauseItem.Text = _loc["TrayPauseDetection"];
+        _m1m4Item.Text = _loc["TrayM1M4Settings"];
         _camerasItem.Text = _loc["TrayCompatibleCameras"];
         _languageItem.Text = _loc["TrayLanguage"];
         _exitItem.Text = _loc["TrayExit"];

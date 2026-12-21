@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using SonyZVE10AutoCopy.Localization;
 using SonyZVE10AutoCopy.Services;
+using SonyZVE10AutoCopy.Services.Campro;
 using SonyZVE10AutoCopy.ViewModels;
 using SonyZVE10AutoCopy.Views;
 using Wpf.Ui.Appearance;
@@ -21,6 +22,8 @@ public partial class App : System.Windows.Application
 
     private SettingsService? _settingsService;
     private LocalizationService? _localizationService;
+    private CameraSettingsBackupService? _cameraSettingsBackupService;
+    private ICamproParser? _camproParser;
     private SonyCardDetector? _cardDetector;
     private TrayService? _trayService;
     private MainViewModel? _mainViewModel;
@@ -64,6 +67,8 @@ public partial class App : System.Windows.Application
             var settings = _settingsService.Load();
 
             _localizationService = new LocalizationService(settings.Language);
+            _cameraSettingsBackupService = new CameraSettingsBackupService();
+            _camproParser = new CamproParser();
             var copyService = new FileCopyService();
             var ejectService = new DriveEjectService();
 
@@ -72,9 +77,14 @@ public partial class App : System.Windows.Application
                 _localizationService,
                 copyService,
                 ejectService,
+                _cameraSettingsBackupService,
                 settings);
 
-            _mainWindow = new MainWindow(_mainViewModel, ShowCamerasModal);
+            _mainWindow = new MainWindow(
+                _mainViewModel,
+                ShowCamerasModal,
+                ShowAboutDeleteModal,
+                ShowSettingsBackupModal);
             MainWindow = _mainWindow;
 
             _trayService = new TrayService(_localizationService, settings.AutoDetectPaused);
@@ -87,6 +97,7 @@ public partial class App : System.Windows.Application
                 }
             });
             _trayService.CamerasRequested += (_, _) => Dispatcher.Invoke(ShowCamerasModal);
+            _trayService.M1M4Requested += (_, _) => Dispatcher.Invoke(ShowSettingsBackupModal);
             _trayService.LanguageSelected += (_, lang) => Dispatcher.Invoke(() => _mainViewModel?.SetLanguage(lang));
             _trayService.ExitRequested += (_, _) => Dispatcher.Invoke(ExitApplication);
 
@@ -208,6 +219,33 @@ public partial class App : System.Windows.Application
         if (_localizationService is null) return;
 
         var modal = new CamerasModalWindow(_localizationService);
+        ShowModalOwned(modal);
+    }
+
+    public void ShowAboutDeleteModal()
+    {
+        if (_localizationService is null) return;
+
+        var modal = new AboutDeleteModalWindow(_localizationService);
+        ShowModalOwned(modal);
+    }
+
+    public void ShowSettingsBackupModal()
+    {
+        if (_localizationService is null || _cameraSettingsBackupService is null || _camproParser is null) return;
+
+        var vm = new SettingsBackupViewModel(
+            _localizationService,
+            _cameraSettingsBackupService,
+            _camproParser,
+            () => _mainViewModel?.DetectedDriveRoot);
+
+        var modal = new SettingsBackupWindow(vm);
+        ShowModalOwned(modal);
+    }
+
+    private void ShowModalOwned(Window modal)
+    {
         if (_mainWindow is not null && _mainWindow.IsVisible)
         {
             modal.Owner = _mainWindow;
@@ -300,6 +338,13 @@ public partial class App : System.Windows.Application
         SetSolidBrush("NoteBorderBrush", isLight ? "#C5DDFB" : "#2A4463");
         SetSolidBrush("ChipBackgroundBrush", isLight ? "#F1F4F9" : "#262B34");
         SetSolidBrush("ChipBorderBrush", isLight ? "#D8DFE9" : "#383F4D");
+        SetSolidBrush("PanelSubtleBgBrush", isLight ? "#F7F9FC" : "#1A1E24");
+        SetSolidBrush("DeleteArmedBgBrush", isLight ? "#FDF2F3" : "#2E1E20");
+        SetSolidBrush("DeleteArmedBorderBrush", isLight ? "#F1B8BE" : "#6E353B");
+        SetSolidBrush("DeleteAccentBrush", isLight ? "#C42B1C" : "#F26B6B");
+        SetSolidBrush("M1M4BadgeBgBrush", isLight ? "#FFF7E6" : "#2F2617");
+        SetSolidBrush("M1M4BadgeBorderBrush", isLight ? "#F0D18A" : "#6B5224");
+        SetSolidBrush("M1M4BadgeFgBrush", isLight ? "#9A6700" : "#F5C04F");
     }
 
     private void SetSolidBrush(string key, string hex)

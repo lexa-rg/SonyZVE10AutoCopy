@@ -24,6 +24,14 @@ Modern, lightweight, open-source Windows 10/11 desktop utility for automatically
 - **Independent Photo (`DCIM`) & Video (`CLIP`) Controls:**
   - **Photo:** Toggle RAW (`.ARW`), JPG/HEIF (`.JPG`, `.JPEG`, `.HIF`), date folders (`YYYYMMDD` from EXIF `DateTimeOriginal` or file date), and overwrite existing files. Never creates empty folders.
   - **Video:** Toggle Video (`.MP4` / non-XML clips) and XML metadata (`.XML`) from `PRIVATE\M4ROOT\CLIP`, with separate date folder and overwrite toggles.
+- **Safe Delete from SD Card (SHA-256 Verified):**
+  - Optional **Delete from SD after copy** toggle with a collapsible **Options** panel and an **About Delete** info dialog.
+  - Copies atomically via `.part` (`WriteThrough`), reads back from destination bypassing Windows cache (`FILE_FLAG_NO_BUFFERING`), and deletes card files **only** when SHA-256 matches 100%.
+  - Extra options: delete SD files already on target (only when SHA-256 matches, never on filename collisions), clean orphan `.XML` / `THMBNL` / `SUB` proxy files, skip camera-protected (`Protect` / `Read-Only`) files, and auto-backup ZV-E10 Mark 1 M1–M4 settings before deleting.
+  - Updates `PRIVATE\M4ROOT\MEDIAPRO.XML` (preserving fixed file size padding and keeping a backup) while leaving binary `AVF_INFO` untouched for safety across all Sony models (camera `Recover Image DB` / `Format` reminder shown in report).
+- **M1–M4 Settings Backup & Restore (Sony ZV-E10 Mark 1 Only):**
+  - Dedicated manager for `PRIVATE\SONY\SETTING\<MODEL>\CAMPRO01.DAT`–`CAMPRO04.DAT` (which ZV-E10 Mark 1 stores only on the SD card and loses on in-camera format).
+  - Timestamped local backups stored with app data (`%APPDATA%\SonyZVE10AutoCopy\backups\settings`), optional comments, duplicate skipping, full or per-slot (`M1`–`M4`) verified restore with pre-backup protection, and a built-in **CAMPRO Byte Diff & Hex Inspector**.
 - **Non-Blocking Async Transfer & Inline Report:** Smooth progress bar with cancellation support and a clean inline report panel (no annoying completion pop-up dialogs).
 - **Safe Eject & Quick Folder Access:** Safely eject the card via Windows API/Shell or jump directly to the destination folder in Explorer.
 - **Bilingual Live UI:** Instant `SR | EN` switching without restarting; all preferences persist in `%APPDATA%\SonyZVE10AutoCopy\settings.json`.
@@ -77,6 +85,14 @@ The installer is generated at `dist\installer\SonyZVE10AutoCopy_Setup.exe`.
 - **Odvojene kontrole za Foto (`DCIM`) i Video (`CLIP`):**
   - **Foto:** RAW (`.ARW`), JPG/HEIF (`.JPG`, `.JPEG`, `.HIF`), organizacija foldera po datumu (`YYYYMMDD` iz EXIF datuma ili datuma fajla) i opcija prepisivanja postojećih fajlova. Nikada ne kreira prazne foldere.
   - **Video:** Video klipovi (`.MP4` / svi ne-XML fajlovi) i XML metapodaci (`.XML`) iz `PRIVATE\M4ROOT\CLIP`, sa sopstvenim opcijama za foldere po datumu i prepisivanje.
+- **Bezbedno brisanje sa SD kartice (SHA-256 verifikacija):**
+  - Opcioni prekidač **Obriši sa SD kartice nakon kopiranja** sa padajućim panelom **Opcije** i informativnim prozorom **O brisanju**.
+  - Svaki fajl se kopira atomički kroz `.part` (`WriteThrough`), ponovo čita sa cilja van Windows keša (`FILE_FLAG_NO_BUFFERING`) i briše sa kartice **isključivo** ako se SHA-256 100% poklapa.
+  - Dodatne opcije: brisanje fajlova koji već postoje na cilju (samo uz SHA-256 potvrdu, nikad kod kolizije imena), brisanje pratećih i siročad `.XML` / `THMBNL` / `SUB` proxy fajlova, preskakanje zaštićenih (`Protect` / `Read-Only`) fajlova i automatski bekap M1–M4 podešavanja pre brisanja.
+  - Ažurira `PRIVATE\M4ROOT\MEDIAPRO.XML` (uz očuvanje fiksne veličine i bekap) i ne dira binarni `AVF_INFO` radi potpune bezbednosti svih Sony modela (uz podsetnik za `Recover Image DB` / `Format` u izveštaju).
+- **Backup i Restore M1–M4 podešavanja (samo za Sony ZV-E10 Mark 1):**
+  - Poseban modul za `PRIVATE\SONY\SETTING\<MODEL>\CAMPRO01.DAT`–`CAMPRO04.DAT` (koje ZV-E10 Mark 1 čuva isključivo na SD kartici i briše pri formatiranju kartice).
+  - Čuvanje bekapa po datumu u lokalnoj biblioteci aplikacije (`%APPDATA%\SonyZVE10AutoCopy\backups\settings`), opcioni komentar, izbegavanje identičnih duplikata, vraćanje svih ili izabranih slotova (`M1`–`M4`) uz SHA-256 proveru i pre-bekap, kao i ugrađeni **CAMPRO Byte Diff i Hex pregled**.
 - **Asinhrono kopiranje i ugrađeni izveštaj:** Progress bar sa trenutnim fajlom, mogućnost otkazivanja i pregledan izveštaj u samom prozoru bez dosadnih završnih pop-up dijaloga.
 - **Bezbedno izbacivanje i otvaranje foldera:** Dugme `Izbaci (Eject)` bezbedno odjavljuje karticu, a `Otvori folder` odmah otvara ciljni direktorijum.
 - **Dvojezični interfejs uživo:** Prebacivanje `SR | EN` bez restarta aplikacije; sva podešavanja se čuvaju u `%APPDATA%\SonyZVE10AutoCopy\settings.json`.

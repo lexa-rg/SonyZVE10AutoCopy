@@ -20,6 +20,13 @@ public sealed class AppSettings
     public bool VideoOrganizeByDate { get; set; } = true;
     public bool VideoOverwrite { get; set; } = false;
 
+    // Delete from SD card after verified copy (Option B)
+    public bool DeleteAfterCopy { get; set; } = false;
+    public bool DeleteAlreadyOnTarget { get; set; } = false;
+    public bool DeleteOrphanXmlAndSidecars { get; set; } = true;
+    public bool SkipProtectedFiles { get; set; } = true;
+    public bool AutoBackupSettingsBeforeDelete { get; set; } = true;
+
     public static string GetDefaultTargetFolder()
     {
         var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);

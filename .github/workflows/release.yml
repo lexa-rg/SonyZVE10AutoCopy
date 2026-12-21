@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'App version (e.g. 1.0.0)'
+        description: 'App version (e.g. 1.1.0)'
         required: false
-        default: '1.0.0'
+        default: '1.1.0'
 
 permissions:
   contents: write
@@ -40,6 +40,11 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
+
+      - name: Run automated tests
+        shell: pwsh
+        run: |
+          dotnet test tests/SonyZVE10AutoCopy.Tests/SonyZVE10AutoCopy.Tests.csproj -c Release
 
       - name: Publish WPF application (win-x64 self-contained)
         shell: pwsh
