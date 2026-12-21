@@ -4,7 +4,7 @@ Modern, lightweight, open-source Windows 10/11 desktop utility for automatically
 
 *(Srpski opis ispod / Serbian documentation below)*
 
-![Sony ZV-E10 AutoCopy UI](docs/ui-mockup.jpg)
+![Sony ZV-E10 AutoCopy UI](docs/ui-screenshot.png)
 
 > [!NOTE]
 > **Windows SmartScreen Notice / Napomena za Windows SmartScreen**
