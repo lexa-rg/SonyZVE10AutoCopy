@@ -51,9 +51,11 @@ Modern, lightweight, open-source Windows 10/11 desktop utility for automatically
 > - **Direct USB Cable:** On your Sony camera, go to **Setup → USB → USB Connection** and select **Mass Storage** (on newer cameras, select **Mass Storage (MSC)** when prompted upon connecting USB).
 
 ### Installation (Releases)
-1. Open the **Releases** page on GitHub and download `SonyZVE10AutoCopy_Setup.exe`.
+1. Open the **Releases** page on GitHub and download one of the installers:
+   - `SonyZVE10AutoCopy_Setup.exe` — includes the .NET runtime, nothing else to install *(recommended)*.
+   - `SonyZVE10AutoCopy_Setup_NoRuntime.exe` — much smaller, but requires the [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0).
 2. *(Optional)* Verify integrity against `SHA256SUMS.txt`.
-3. Run `SonyZVE10AutoCopy_Setup.exe` — no administrator privileges are required.
+3. Run the installer — no administrator privileges are required.
 4. Choose your preferred language (**English** or **Srpski**); it is automatically saved as the app's default language.
 
 ### Build from Source
@@ -112,9 +114,11 @@ The installer is generated at `dist\installer\SonyZVE10AutoCopy_Setup.exe`.
 > - **Direktan USB kabl:** Na Sony kameri otvorite **Setup → USB → USB Connection** i izaberite **Mass Storage** (kod novijih modela izaberite **Mass Storage (MSC)** kada povežete USB kabl).
 
 ### Preuzimanje i instalacija (Releases)
-1. Na GitHub stranici **Releases** preuzmite `SonyZVE10AutoCopy_Setup.exe`.
+1. Na GitHub stranici **Releases** preuzmite jedan od instalera:
+   - `SonyZVE10AutoCopy_Setup.exe` — sadrži .NET runtime, nije potrebno ništa dodatno *(preporučeno)*.
+   - `SonyZVE10AutoCopy_Setup_NoRuntime.exe` — znatno manji, ali zahteva [.NET 8 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/8.0).
 2. *(Opciono)* Proverite SHA-256 potpis u fajlu `SHA256SUMS.txt`.
-3. Pokrenite `SonyZVE10AutoCopy_Setup.exe` — administratorska prava nisu potrebna.
+3. Pokrenite instaler — administratorska prava nisu potrebna.
 4. Izaberite jezik (**Srpski** ili **English**) — izabrani jezik će automatski biti postavljen i u aplikaciji.
 
 ### Samostalni build iz izvornog koda

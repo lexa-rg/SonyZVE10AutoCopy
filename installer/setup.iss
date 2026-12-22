@@ -1,5 +1,6 @@
 ; Sony ZV-E10 AutoCopy — Inno Setup 6 Script
 ; Non-admin per-user installer with SR (Latin) / EN language support
+; Pass /DFrameworkDependent to package a build that needs an installed .NET 8 Desktop Runtime
 
 #ifndef MyAppVersion
   #define MyAppVersion "1.1.1"
@@ -30,7 +31,11 @@ PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 OutputDir=..\dist\installer
+#ifdef FrameworkDependent
+OutputBaseFilename=SonyZVE10AutoCopy_Setup_NoRuntime
+#else
 OutputBaseFilename=SonyZVE10AutoCopy_Setup
+#endif
 SetupIconFile=..\src\SonyZVE10AutoCopy\Assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma2/ultra64
@@ -55,10 +60,20 @@ sr.DesktopIconTask=Kreiraj prečicu na radnoj površini (Desktop)
 en.DesktopIconTask=Create a Desktop shortcut
 sr.LaunchMinimized=Pokreni {#MyAppName} u pozadini (System Tray)
 en.LaunchMinimized=Start {#MyAppName} in the background (System Tray)
+#ifdef FrameworkDependent
+sr.RuntimeMissing=Ova verzija zahteva .NET 8 Desktop Runtime (x64), koji nije pronađen na ovom računaru.%n%nDa li želite da prekinete instalaciju i otvorite stranicu za preuzimanje?
+en.RuntimeMissing=This version requires the .NET 8 Desktop Runtime (x64), which was not found on this computer.%n%nDo you want to exit Setup and open the download page?
+#endif
 
 [Tasks]
 Name: "autostart"; Description: "{cm:AutoStartTask}"; GroupDescription: "{cm:AdditionalTasks}"
 Name: "desktopicon"; Description: "{cm:DesktopIconTask}"; GroupDescription: "{cm:AdditionalTasks}"; Flags: unchecked
+
+#ifdef FrameworkDependent
+[InstallDelete]
+; A runtime left over from the self-contained installer would prevent the app from starting
+Type: files; Name: "{app}\*.dll"; Check: HasBundledRuntime
+#endif
 
 [Files]
 Source: "{#PublishDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -82,8 +97,44 @@ begin
   Sleep(400);
 end;
 
-function InitializeSetup(): Boolean;
+#ifdef FrameworkDependent
+function HasBundledRuntime(): Boolean;
 begin
+  Result := FileExists(ExpandConstant('{app}\hostfxr.dll'));
+end;
+
+function IsDesktopRuntimeInstalled(): Boolean;
+var
+  DotNetDir: String;
+  FindRec: TFindRec;
+begin
+  { The .NET installer always writes this key to the 32-bit registry view }
+  if not RegQueryStringValue(HKLM32, 'SOFTWARE\dotnet\Setup\InstalledVersions\x64', 'InstallLocation', DotNetDir) then
+    DotNetDir := ExpandConstant('{commonpf64}\dotnet');
+
+  Result := FindFirst(AddBackslash(DotNetDir) + 'shared\Microsoft.WindowsDesktop.App\8.*', FindRec);
+  if Result then
+    FindClose(FindRec);
+end;
+#endif
+
+function InitializeSetup(): Boolean;
+#ifdef FrameworkDependent
+var
+  ErrorCode: Integer;
+#endif
+begin
+#ifdef FrameworkDependent
+  if not IsDesktopRuntimeInstalled() then
+  begin
+    if SuppressibleMsgBox(CustomMessage('RuntimeMissing'), mbConfirmation, MB_YESNO, IDNO) = IDYES then
+    begin
+      ShellExec('open', 'https://dotnet.microsoft.com/download/dotnet/8.0', '', '', SW_SHOWNORMAL, ewNoWait, ErrorCode);
+      Result := False;
+      Exit;
+    end;
+  end;
+#endif
   CloseRunningApp();
   Result := True;
 end;
